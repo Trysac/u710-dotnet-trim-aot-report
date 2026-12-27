@@ -28,8 +28,17 @@ public class CliTests
         string log = "Program.cs(12,5): warning IL2026: App.Loader.Load(): Using member 'X'\n";
         var (code, stdout, _) = RunCli(StdinOnlyArgs, log);
         Assert.Equal(0, code);
-        Assert.Contains("App.Loader (1 warnings)", stdout);
+        Assert.Contains("App.Loader (1 warning)", stdout);
         Assert.Contains("Program.cs(12): warning IL2026: App.Loader.Load(): Using member 'X'", stdout);
+    }
+
+    [Fact]
+    public void TextOutputPluralizesWarningCount()
+    {
+        string log = "Program.cs(12,5): warning IL2026: App.Loader.Load(): m1\nProgram.cs(13,5): warning IL2026: App.Loader.Load(): m2\n";
+        var (code, stdout, _) = RunCli(StdinOnlyArgs, log);
+        Assert.Equal(0, code);
+        Assert.Contains("App.Loader (2 warnings)", stdout);
     }
 
     [Fact]
@@ -119,7 +128,7 @@ public class CliTests
         string log = "Program.cs(1,1): warning IL2026: App.Loader.Load(): m\n";
         var (code, stdout, _) = RunCli(Array.Empty<string>(), log);
         Assert.Equal(0, code);
-        Assert.Contains("App.Loader (1 warnings)", stdout);
+        Assert.Contains("App.Loader (1 warning)", stdout);
     }
 
     [Fact]
@@ -203,7 +212,7 @@ Program.cs(12,5): warning IL2026: App.Loader.Load(): Using member 'B'
         {
             var (code, stdout, _) = RunCli(new[] { "--baseline", tempFile, "-" }, log);
             Assert.Equal(1, code);
-            Assert.Contains("App.Loader (1 warnings)", stdout);
+            Assert.Contains("App.Loader (1 warning)", stdout);
         }
         finally
         {
@@ -320,7 +329,7 @@ Program.cs(12,5): warning IL2026: App.Loader.Load(): Using member 'B'
         string stdout = runProcess.StandardOutput.ReadToEnd();
         string stderr = runProcess.StandardError.ReadToEnd();
         Assert.Equal(0, runProcess.ExitCode);
-        Assert.Contains("App.Loader (1 warnings)", stdout);
+        Assert.Contains("App.Loader (1 warning)", stdout);
         Assert.Empty(stderr);
     }
 

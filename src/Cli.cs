@@ -203,7 +203,7 @@ public static class Cli
         {
             foreach (var type in report.Types)
             {
-                stdout.WriteLine($"{type.TypeName} ({type.TotalOccurrences} warnings)");
+                stdout.WriteLine($"{type.TypeName} ({type.TotalOccurrences} {(type.TotalOccurrences == 1 ? "warning" : "warnings")})");
                 foreach (var warning in type.Warnings)
                 {
                     string occurrenceSuffix = warning.Occurrences > 1 ? $" (x{warning.Occurrences})" : "";

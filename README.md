@@ -57,8 +57,8 @@ Program.cs(12,5): warning IL2026: App.Loader.Load(): Using member 'System.Reflec
 Output:
 
 ```
-App.Loader (1 warnings)
-  Program.cs(12): warning IL2026: App.Loader.Load(): Using member 'System.Reflection.MethodInfo'...
+App.Loader (1 warning)
+  Program.cs(12): warning IL2026: App.Loader.Load(): Using member 'System.Reflection.MethodInfo' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code.
 ```
 
 ## Public API
