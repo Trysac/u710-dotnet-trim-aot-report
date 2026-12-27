@@ -1,31 +1,23 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`Trysac.DotnetTrimAotReport` is a small, dependency-free .NET library: Turns trimming and Native AOT warnings from a dotnet publish log into a report by type with a suggestion for each warning code
+`Trysac.DotnetTrimAotReport` reads a `dotnet build`/`publish` log, extracts trimming and Native AOT warnings, deduplicates them, and groups them by declaring type so the warnings can be fixed by priority. It is a class library with a command-line entry point; `src/Program.cs` calls `Cli.Run`.
 
-## Shape
+## Components
 
-```text
-caller code --> namespace Trysac.DotnetTrimAotReport (src/)
-                    |
-                    +-- static classes with pure functions; no I/O, no global mutable state
-                    +-- internal helpers (optional)
-```
+- **`TrimReport`**: static entry point for parsing log text (`Parse`), creating a report from a warning list (`FromWarnings`), and returning suggestions (`GetSuggestions`). Exposes `Warnings`, `Types` and `Total`.
+- **`TrimWarning`**: immutable record of a single warning with `Kind`, `Code`, `File`, `Line`, `Member`, `Message` and `Occurrences`.
+- **`TypeGroup`**: groups warnings by declaring type with `TypeName`, `Warnings` and `TotalOccurrences`; groups are sorted by total occurrences descending and then by type name.
+- **`WarningKind`**: `Trimming` for `IL2xxx`, `SingleFile` for `IL3000`-`IL3049`, and `Aot` for `IL3050` and above.
+- **`SuggestionCatalog`**: provides default suggestions for known warning codes and a documentation link for unknown codes.
+- **`Cli`**: parses arguments (`--format`, `--baseline`, `-`), reads a log file or standard input, applies baseline filtering, writes text or JSON, and returns exit codes `0`, `1` or `2`.
+- **`Program`**: entry point that calls `Cli.Run(args, Console.In, Console.Out, Console.Error)`.
 
-- **Public API**: every `public` type and member of the assembly. `internal` types may change
-  without a major version.
-- **Errors**: invalid input throws an `ArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `<exception>`; null arguments throw
-  `ArgumentNullException`. The library never writes to the console or exits.
-- **Side effects**: none. If a feature needs I/O, accept a `Stream`, a `TextReader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+## Key decisions
 
-## Quality contract
-
-`scripts/Check/` is the single definition of the gates; `fabrica.json` tells the factory and CI how
-to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- **Single regex for warning lines**: MSBuild warning lines are parsed with a regex capturing file, line, column, code, member and message.
+- **Deduplication**: warnings are identical when `Kind`, `Code`, `File`, `Line`, `Member` and `Message` match; `Occurrences` stores the count.
+- **Declaring type extraction**: the member string is reduced to the user declaring type; nested, generic and compiler-generated names such as `App.Loader.<LoadAsync>d__3.MoveNext()` belong to `App.Loader`.
+- **Baseline comparison**: baseline JSON is deserialized case-insensitively into a set of warning keys; new warnings are those not in the baseline, and exit code `1` indicates at least one new warning.
+- **Output**: text output groups by type; JSON output contains `total`, `types` and `suggestions`. Numbers and dates use the invariant culture.

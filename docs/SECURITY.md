@@ -2,26 +2,24 @@
 
 ## Threat model
 
-`Trysac.DotnetTrimAotReport` is a pure library without I/O. The main risks are:
+`Trysac.DotnetTrimAotReport` is a library and a command-line tool. It reads a build log from a file or standard input and optionally reads a baseline JSON file; it writes a text or JSON report to a stream.
 
-- **Supply chain**: a compromised NuGet package, SDK or CI action. Mitigation: base class library
-  only, every package pinned to an exact version with a committed `packages.lock.json` restored in
-  locked mode, `dotnet list package --vulnerable` (the NuGet advisory database) and OSV-Scanner over
-  the lock files in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions, the SDK pinned in `global.json`.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS validation.
-  Mitigation: the .NET analyzers (`latest-recommended`, including the security rules) and nullable
-  warnings as errors, and the factory's Semgrep rules (`.semgrep/factory-rules.yml`, `nosemgrep`
-  ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `BinaryFormatter`;
-  never start a shell with untrusted data.
+Defended:
+
+- **Supply chain**: the library project has no package references; package lock files are committed (`src/packages.lock.json`, `tests/packages.lock.json`) and restored in locked mode. The repository gates run `dotnet list package --vulnerable` and OSV-Scanner over the lock files, Dependabot updates dependencies weekly, GitHub Actions are pinned by commit SHA with minimal permissions, and the SDK is pinned in `global.json`.
+- **Leaked secrets**: `gitleaks` runs in the local gates and in CI, and `.env` files are git-ignored. Publishing to nuget.org needs an account and API key that are never stored in the repository.
+- **Insecure code**: the .NET analyzers (`latest-recommended`, including the security rules) and nullable warnings are errors; the factory's Semgrep rules (`.semgrep/factory-rules.yml`, with `nosemgrep` ignored) run in the gates.
+- **Untrusted input**: the CLI does not execute log contents or start a shell. It reports explicit errors for a missing file, a directory passed as a file, an unknown option, multiple input files, an invalid format, and an empty or invalid baseline JSON, including a baseline missing `types` or `warnings`. Baseline JSON is deserialized with `System.Text.Json` into typed objects with case-insensitive property names; `BinaryFormatter` is not used.
+
+Not defended:
+
+- The log parser is a regular-expression parser over the whole log text. There is no size, line-length or time limit; a very large log or baseline JSON can consume memory and CPU.
+- The baseline file is not authenticated and has no integrity check. Anyone who can write the baseline can suppress warnings.
+- The tool does not validate that file paths, types or members in the log are true; it only parses the text and prints it.
+- There is no network service, authentication or authorization layer.
 
 ## Publishing
 
-Releases are git tags; publishing to nuget.org needs an account and an API key, which are never
-stored in the repository.
+Releases are git tags; publishing to nuget.org needs an account and an API key, which are never stored in the repository. Registry publishing is prepared (metadata, dry run) but is never uploaded.
 
 To report a vulnerability, see [SECURITY.md](../SECURITY.md).
