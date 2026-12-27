@@ -69,6 +69,18 @@ Program.cs(2,1): warning IL2026: App.Loader.Load(): msg
     }
 
     [Fact]
+    public void ParsesWarningWithoutMemberPrefixAndBracketedProjectPath()
+    {
+        // Real compiler output: no "Member: " prefix, and the project path has a drive colon on Windows only.
+        string log = "/tmp/app/Program.cs(9,36): warning IL2026: Using member 'T.M()' which has 'RequiresUnreferencedCodeAttribute' can break functionality. Test. [/tmp/app/Test.csproj]\n"
+            + "C:\\app\\Program.cs(9,36): warning IL2026: Using member 'T.M()' which has 'RequiresUnreferencedCodeAttribute' can break functionality. Test. [C:\\app\\Test.csproj]\n";
+        var report = TrimReport.Parse(log);
+        Assert.Equal(2, report.Total);
+        Assert.All(report.Warnings, w => Assert.Equal("IL2026", w.Code));
+        Assert.All(report.Warnings, w => Assert.Equal(9, w.Line));
+    }
+
+    [Fact]
     public void ParsesAcceptanceExampleLine()
     {
         string log = "Program.cs(12,5): warning IL2026: App.Loader.Load(): Using member ...\n";

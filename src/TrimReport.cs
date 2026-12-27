@@ -9,7 +9,7 @@ public sealed class TrimReport
     private static readonly char[] LineSeparators = { '\r', '\n' };
 
     private static readonly Regex WarningLineRegex = new(
-        @"^\s*(?<file>.+?)\((?<line>\d+),\d+\):\s*warning\s+(?<code>IL\d{4,}):\s*(?<member>.+?):\s*(?<message>.*)$",
+        @"^\s*(?<file>.+?)\((?<line>\d+),\d+\):\s*warning\s+(?<code>IL\d{4,}):\s*(?:(?<member>[^:\[]+?):\s*)?(?<message>.*)$",
         RegexOptions.Compiled);
 
     private TrimReport(IReadOnlyList<TrimWarning> warnings, IReadOnlyList<TypeGroup> types)
