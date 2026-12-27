@@ -6,7 +6,7 @@
 |---|---|
 | .NET 10 (LTS) + C# 14 | `net10.0`, nullable reference types; the SDK version is pinned in `global.json`. |
 | dotnet CLI + MSBuild | The standard build; shared settings in `Directory.Build.props`, one solution `Library.sln`. |
-| dotnet format | Whitespace, code style (`.editorconfig`) and analyzer fixes; no options to argue about. |
+| dotnet format | Whitespace, code style (`.editorconfig`) and analyzer fixes. |
 | .NET analyzers (`latest-recommended`) | Quality, reliability and security rules plus code style in the build, warnings as errors. |
 | xUnit + FsCheck | Example-based and property-based tests. |
 | coverlet | Line coverage of the library; the gate reads its Cobertura report. |

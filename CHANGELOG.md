@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added trimming and AOT warning report tool with log parsing, grouping, suggestions, and baseline comparison.
 - Initial project structure from the factory utility template.
