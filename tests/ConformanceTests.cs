@@ -59,7 +59,9 @@ public static class TestProgram
             Assert.True(buildProcess.ExitCode == 0, output);
 
             var report = TrimReport.Parse(output);
-            Assert.Contains(report.Warnings, w => w.Code == "IL2026");
+            Assert.True(
+                report.Warnings.Any(w => w.Code == "IL2026"),
+                "No IL2026 parsed from the fixture build output:\n" + output);
         }
         finally
         {
